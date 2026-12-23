@@ -52,6 +52,7 @@
                         <x-filament-media-library::attachment
                             :$attachment
                             :is-disabled="$isDisabled()"
+                            :url="$getAttachmentUrl($attachment)"
                             :delete-action="$getAction('remove-attachment')"
                             :edit-action="$getAction('edit-attachment')"
                             :format-action="$getAction('format-attachment')"

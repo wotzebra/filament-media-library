@@ -9,6 +9,7 @@ use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Livewire\Component;
 use Wotz\MediaLibrary\Filament\AttachmentInput;
+use Wotz\MediaLibrary\Models\Attachment;
 use Wotz\MediaLibrary\Tests\Fixtures\TestFormats\TestBanner;
 use Wotz\MediaLibrary\Tests\Fixtures\TestFormats\TestHero;
 
@@ -28,6 +29,10 @@ class AttachmentInputComponent extends Component implements HasActions, HasSchem
 
     public bool $multiple = false;
 
+    public bool $openAttachmentsInNewTab = false;
+
+    public bool $customAttachmentUrl = false;
+
     public function mount(): void
     {
         $this->form->fill(['image' => $this->multiple ? [] : null]);
@@ -39,7 +44,13 @@ class AttachmentInputComponent extends Component implements HasActions, HasSchem
             ->components([
                 AttachmentInput::make('image')
                     ->multiple($this->multiple)
-                    ->allowedFormats($this->allowedFormats),
+                    ->allowedFormats($this->allowedFormats)
+                    ->openAttachmentsInNewTab(
+                        $this->openAttachmentsInNewTab,
+                        $this->customAttachmentUrl
+                            ? fn (Attachment $attachment): string => "https://example.com/original/{$attachment->id}"
+                            : null,
+                    ),
             ])
             ->statePath('data');
     }

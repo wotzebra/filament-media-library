@@ -6,6 +6,7 @@
     'deleteAction' => null,
     'editAction' => null,
     'formatAction' => null,
+    'url' => null,
     'extendedTooltip' => false,
     'showTitle' => true,
     'showTooltip' => true
@@ -88,9 +89,23 @@
             overflow-hidden bg-center bg-contain bg-no-repeat bg-gray-200 dark:bg-gray-800 media
         ']) }}
     >
-        <abbr class="absolute inset-0 z-1" title="{{ $attachment->filename }}">
-            <span class="invisible">{{ $attachment->filename }}</span>
-        </abbr>
+        @if (filled($url))
+            {{-- The buttons below sit on top of the link (z-10), so clicking them never follows it. --}}
+            <a
+                href="{{ $url }}"
+                target="_blank"
+                rel="noopener"
+                draggable="false"
+                class="absolute inset-0 z-1"
+                title="{{ $attachment->filename }}"
+            >
+                <span class="invisible">{{ $attachment->filename }}</span>
+            </a>
+        @else
+            <abbr class="absolute inset-0 z-1" title="{{ $attachment->filename }}">
+                <span class="invisible">{{ $attachment->filename }}</span>
+            </abbr>
+        @endif
         @if($attachment->type !== 'image')
             <div class="w-full aspect-square flex items-center justify-center rounded-lg">
                 @if($attachment->type === 'document')

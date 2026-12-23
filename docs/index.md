@@ -27,6 +27,7 @@
     * [AttachmentInput](#attachmentinput)
       * [Multiple attachments](#multiple-attachments)
       * [allowedFormats](#allowedformats)
+      * [openAttachmentsInNewTab](#openattachmentsinnewtab)
     * [AttachmentColumn](#attachmentcolumn)
     * [AttachmentEntry](#attachmententry)
     * [ImageFormats widget](#imageformats-widget)
@@ -412,6 +413,38 @@ AttachmentInput::make('image_id')
         default => [Landscape::class],
     })
 ```
+
+#### openAttachmentsInNewTab
+
+By default the thumbnails in the field are not clickable. Call `openAttachmentsInNewTab()` to turn each thumbnail into a link that opens the original file in a new tab. The remove, format and edit buttons on the thumbnail keep working as before, and so does reordering multiple attachments by dragging.
+
+```php
+use Wotz\MediaLibrary\Filament\AttachmentInput;
+
+AttachmentInput::make('images')
+    ->multiple()
+    ->openAttachmentsInNewTab()
+```
+
+The default link is the attachment's `url`. On a disk that provides temporary urls, such as a private S3 bucket, that url expires after five minutes, which is shorter than most people keep a form open. Pass a closure as `url` to link somewhere else instead, for example a route in your application that streams the original file. The closure receives the attachment, and returning `null` leaves that thumbnail without a link.
+
+```php
+use Wotz\MediaLibrary\Filament\AttachmentInput;
+use Wotz\MediaLibrary\Models\Attachment;
+
+AttachmentInput::make('images')
+    ->multiple()
+    ->openAttachmentsInNewTab(url: fn (Attachment $attachment) => route('media.original', $attachment))
+```
+
+The first argument also accepts a closure, to only enable the links in some cases:
+
+```php
+AttachmentInput::make('images')
+    ->openAttachmentsInNewTab(fn (string $operation) => $operation === 'edit')
+```
+
+`AttachmentColumn` and `AttachmentEntry` do not need this option: they already support Filament's own `url()` method, e.g. `->url(fn ($record) => ..., shouldOpenInNewTab: true)`.
 
 ### AttachmentColumn
 
