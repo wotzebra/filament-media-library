@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### What's Changed
 
+* `AttachmentInput::openAttachmentsInNewTab()` turns the thumbnails into links that open in a new tab, to the original file by default or to a url returned by a closure. Off by default.
 * FIL001-138 `AttachmentInput::allowedFormats()` now accepts a closure, so the cropper formats can depend on other fields (`fn (Get $get) => ...`). Previously only arrays were accepted, even though `UploadAttachmentAction::allowedFormats()` already took closures.
 * E20-137 Add attachment versioning: replace files and revert to previous versions
 * `EditAttachment` now declares its header actions through `getHeaderActions()` instead of the deprecated `getActions()` hook. No visible change: the `DeleteAction` was already rendered through the deprecated path.

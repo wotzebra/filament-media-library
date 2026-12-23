@@ -14,6 +14,7 @@ use Livewire\Component;
 use Wotz\MediaLibrary\Facades\Formats;
 use Wotz\MediaLibrary\Filament\Actions\Forms\UploadAttachmentAction;
 use Wotz\MediaLibrary\Formats\Format;
+use Wotz\MediaLibrary\Models\Attachment;
 use Wotz\MediaLibrary\Models\AttachmentTag;
 use Wotz\MediaLibrary\Resources\AttachmentResource;
 use Wotz\MediaLibrary\Support\Config;
@@ -28,6 +29,10 @@ class AttachmentInput extends Field
     protected null|string|Closure $sortField = null;
 
     protected null|array|Closure $allowedFormats = null;
+
+    protected bool|Closure $shouldOpenAttachmentsInNewTab = false;
+
+    protected ?Closure $attachmentUrl = null;
 
     protected function setUp(): void
     {
@@ -266,6 +271,46 @@ class AttachmentInput extends Field
     public function getFormatSummary(): FormatSummary
     {
         return FormatSummary::make($this->getAllowedFormats());
+    }
+
+    /**
+     * Turns each thumbnail into a link that opens in a new tab. Without a closure the link
+     * points to the original file, otherwise the closure receives the attachment and returns
+     * the url, e.g. a route that streams a file from a private disk.
+     */
+    public function openAttachmentsInNewTab(bool|Closure $condition = true, ?Closure $url = null): static
+    {
+        $this->shouldOpenAttachmentsInNewTab = $condition;
+        $this->attachmentUrl = $url;
+
+        return $this;
+    }
+
+    public function shouldOpenAttachmentsInNewTab(): bool
+    {
+        return (bool) $this->evaluate($this->shouldOpenAttachmentsInNewTab);
+    }
+
+    public function getAttachmentUrl(Attachment $attachment): ?string
+    {
+        if (! $this->shouldOpenAttachmentsInNewTab()) {
+            return null;
+        }
+
+        if ($this->attachmentUrl === null) {
+            return $attachment->url;
+        }
+
+        $url = $this->evaluate(
+            $this->attachmentUrl,
+            namedInjections: ['attachment' => $attachment],
+            typedInjections: [
+                Attachment::class => $attachment,
+                $attachment::class => $attachment,
+            ],
+        );
+
+        return filled($url) ? (string) $url : null;
     }
 
     public function getRelationship(): BelongsToMany
